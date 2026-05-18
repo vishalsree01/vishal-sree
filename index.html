@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>SDGs Plastic-Free Sustainability – Beach Cleanup</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    user-select:none;
+}
+
+body{
+    overflow:hidden;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+/* GAME AREA */
+#gameArea{
+    position:relative;
+    width:100vw;
+    height:100vh;
+    overflow:hidden;
+
+    /* Sunset Beach Background */
+    background:
+        linear-gradient(to bottom,
+        #ff9966 0%,
+        #ffb366 20%,
+        #ffcc80 38%,
+        #4db8ff 50%,
+        #2f9be5 58%,
+        #f2d19c 60%,
+        #e8c07d 100%);
+}
+
+/* WAVES */
+.wave{
+    position:absolute;
+    width:200%;
+    height:120px;
+    left:-50%;
+    background:rgba(255,255,255,0.20);
+    border-radius:45%;
+    animation:waveMove 12s linear infinite;
+}
+
+.wave1{
+    top:48%;
+}
+
+.wave2{
+    top:51%;
+    opacity:0.45;
+    animation-duration:18s;
+}
+
+@keyframes waveMove{
+    from{
+        transform:translateX(0);
+    }
+    to{
+        transform:translateX(20%);
+    }
+}
+
+/* HEADER */
+.topBar{
+    position:absolute;
+    top:0;
+    left:0;
+    width:100%;
+    padding:18px 25px;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    z-index:999;
+    background:rgba(255,255,255,0.12);
+    backdrop-filter:blur(3px);
+}
+
+.title{
+    font-size:34px;
+    font-weight:900;
+    color:#083b4c;
+    text-shadow:2px 2px 4px rgba(255,255,255,0.5);
+    max-width:60%;
+}
+
+.scoreBoard{
+    text-align:right;
+    font-size:22px;
+    font-weight:bold;
+    color:#062d38;
+    line-height:1.6;
+}
+
+/* SUN */
+.sun{
+    position:absolute;
+    width:140px;
+    height:140px;
+    border-radius:50%;
+    background:radial-gradient(circle, #ffe066 0%, #ff9f43 70%);
+    top:14%;
+    left:72%;
+    box-shadow:0 0 70px rgba(255,180,0,0.8);
+}
+
+/* COUPLE */
+.couple{
+    position:absolute;
+    bottom:110px;
+    left:72%;
+    display:flex;
+    align-items:flex-end;
+    gap:18px;
+    z-index:5;
+}
+
+/* PERSON */
+.person{
+    position:relative;
+    background:#1f1f1f;
+}
+
+/* MAN */
+.man{
+    width:34px;
+    height:85px;
+    border-radius:14px 14px 8px 8px;
+}
+
+.man::before{
+    content:"";
+    position:absolute;
+    width:38px;
+    height:38px;
+    border-radius:50%;
+    background:#1f1f1f;
+    top:-28px;
+    left:-2px;
+}
+
+/* WOMAN */
+.woman{
+    width:32px;
+    height:72px;
+    background:#222;
+    clip-path:polygon(50% 0%, 80% 18%, 100% 100%, 0% 100%, 20% 18%);
+}
+
+.woman::before{
+    content:"";
+    position:absolute;
+    width:36px;
+    height:36px;
+    border-radius:50%;
+    background:#222;
+    top:-26px;
+    left:-2px;
+}
+
+/* REFLECTION */
+.couple::after{
+    content:"";
+    position:absolute;
+    width:120px;
+    height:25px;
+    background:rgba(255,180,80,0.25);
+    bottom:-8px;
+    left:-20px;
+    filter:blur(10px);
+    border-radius:50%;
+}
+
+/* TRASH */
+.trash{
+    position:absolute;
+    cursor:pointer;
+    transition:transform 0.15s ease;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    z-index:20;
+}
+
+.trash:hover{
+    transform:scale(1.15);
+}
+
+/* COMPLETE MESSAGE */
+#completeMessage{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%, -50%);
+    background:rgba(0,0,0,0.82);
+    color:white;
+    padding:40px 60px;
+    border-radius:20px;
+    text-align:center;
+    font-size:42px;
+    font-weight:900;
+    display:none;
+    z-index:1000;
+    box-shadow:0 0 30px rgba(0,0,0,0.45);
+}
+
+#completeMessage p{
+    margin-top:15px;
+    font-size:24px;
+    color:#9cffb7;
+}
+</style>
+</head>
+
+<body>
+
+<div id="gameArea">
+
+    <!-- SUN -->
+    <div class="sun"></div>
+
+    <!-- COUPLE -->
+    <div class="couple">
+        <div class="person man"></div>
+        <div class="person woman"></div>
+    </div>
+
+    <!-- WAVES -->
+    <div class="wave wave1"></div>
+    <div class="wave wave2"></div>
+
+    <!-- HEADER -->
+    <div class="topBar">
+
+        <div class="title">
+            SDGs Plastic-Free Sustainability – Beach Cleanup
+        </div>
+
+        <div class="scoreBoard">
+            <div>Score: <span id="score">0</span></div>
+            <div>Collected: <span id="collected">0</span> / 50</div>
+            <div>Performance: <span id="performance">Beginner</span></div>
+        </div>
+
+    </div>
+
+    <!-- MISSION COMPLETE -->
+    <div id="completeMessage">
+        🌍 Mission Complete!
+        <p>Beach Successfully Cleaned</p>
+    </div>
+
+</div>
+
+<script>
+const gameArea = document.getElementById("gameArea");
+const scoreEl = document.getElementById("score");
+const collectedEl = document.getElementById("collected");
+const performanceEl = document.getElementById("performance");
+const completeMessage = document.getElementById("completeMessage");
+
+let score = 0;
+let collected = 0;
+const TOTAL_TRASH = 50;
+
+/* TRASH TYPES */
+const trashTypes = [
+    { icon:"🍼", points:10, size:28 },
+    { icon:"🥤", points:15, size:32 },
+    { icon:"📦", points:20, size:34 },
+    { icon:"🛍️", points:25, size:36 },
+    { icon:"🧋", points:18, size:30 },
+    { icon:"🧃", points:12, size:28 },
+    { icon:"🧴", points:22, size:35 },
+    { icon:"🍶", points:16, size:31 }
+];
+
+/* RANDOM */
+function random(min, max){
+    return Math.random() * (max - min) + min;
+}
+
+/* CREATE TRASH */
+function createTrash(){
+
+    for(let i=0; i<TOTAL_TRASH; i++){
+
+        const trash = trashTypes[
+            Math.floor(Math.random() * trashTypes.length)
+        ];
+
+        const item = document.createElement("div");
+
+        item.classList.add("trash");
+
+        /* RANDOM SIZE */
+        const sizeVariation = random(-6, 12);
+        const finalSize = trash.size + sizeVariation;
+
+        item.innerHTML = trash.icon;
+        item.style.fontSize = finalSize + "px";
+
+        /* LOWER BEACH AREA */
+        const x = random(10, window.innerWidth - 60);
+        const y = random(window.innerHeight * 0.60, window.innerHeight - 80);
+
+        item.style.left = x + "px";
+        item.style.top = y + "px";
+
+        /* RANDOM ROTATION */
+        item.style.transform =
+            `rotate(${random(-180, 180)}deg)`;
+
+        /* SCORE */
+        const itemScore =
+            Math.round(trash.points + finalSize / 2);
+
+        item.addEventListener("click", () => {
+
+            item.style.transform += " scale(1.5)";
+            item.style.opacity = "0";
+
+            setTimeout(() => {
+                item.remove();
+            }, 180);
+
+            score += itemScore;
+            collected++;
+
+            updateBoard();
+
+            if(collected >= TOTAL_TRASH){
+                showComplete();
+            }
+        });
+
+        gameArea.appendChild(item);
+    }
+}
+
+/* UPDATE SCOREBOARD */
+function updateBoard(){
+
+    scoreEl.textContent = score;
+    collectedEl.textContent = collected;
+
+    let performance = "Beginner";
+
+    if(score > 400){
+        performance = "Eco Hero";
+    }
+    else if(score > 250){
+        performance = "Ocean Protector";
+    }
+    else if(score > 120){
+        performance = "Beach Guardian";
+    }
+
+    performanceEl.textContent = performance;
+}
+
+/* COMPLETE */
+function showComplete(){
+    completeMessage.style.display = "block";
+}
+
+/* START GAME */
+createTrash();
+updateBoard();
+
+/* RESET ON RESIZE */
+window.addEventListener("resize", () => {
+
+    document.querySelectorAll(".trash").forEach(el => {
+        el.remove();
+    });
+
+    collected = 0;
+    score = 0;
+
+    completeMessage.style.display = "none";
+
+    createTrash();
+    updateBoard();
+});
+</script>
+
+</body>
+</html>
